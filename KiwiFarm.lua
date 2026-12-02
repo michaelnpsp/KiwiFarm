@@ -218,9 +218,9 @@ local resetsd  -- server.resetsd | server.resetData[charKey].resetsd  instance r
 -- miscellaneous variables
 local inInstance
 local curZoneName = ''
-local combatActive
+local combatStartTime
+local combatLastDuration
 local combatCurKills = 0
-local combatPreKills = 0
 local timeLootedItems = 0 -- track changes in config.lootedItems table
 local combatStartXP = 0
 local enemyGUIDS = {}
@@ -407,7 +407,6 @@ local function FmtMoneyPlain(money)
 	return format( config.moneyFmt or "%dg %ds %dc", gold, silver, copper)
 end
 
-
 local function FmtMoneyShort(money)
 	local str    = ''
 	local gold   = floor(  money / COPPER_PER_GOLD )
@@ -425,6 +424,18 @@ local function FmtMoneyPlain(money)
 		local silver = floor( (money % COPPER_PER_GOLD) / COPPER_PER_SILVER )
 		local copper = floor(  money % COPPER_PER_SILVER )
 		return format( "%dg %ds %dc", gold, silver, copper)
+	end
+end
+
+local function FmtMobsCount(combat, count, countTotal, seconds)
+	if not seconds then
+		return format("%d", countTotal)
+	elseif seconds<60 then
+		return format("%d|cff9CA3AF/|r%d|cffFF8C00s|r|cff9CA3AF/|r%d", count, seconds, countTotal)
+	elseif seconds<3600 then
+		return format("%d|cff9CA3AF/|r%d|cffFF8C00m|r%d|cffFF8C00s|r|cff9CA3AF/|r%d", count, seconds/60, seconds%60, countTotal)
+	else
+		return format("%d|cff9CA3AF/|r%.1f|cffFF8C00h|r|cff9CA3AF/|r%d", count, seconds/3600, countTotal)
 	end
 end
 
@@ -798,7 +809,7 @@ do
 		if not disabled.count then
 			-- mobs killed
 			text_header = text_header .. L["Mobs killed:\n"]
-			text_mask   = text_mask   .. "%d||%d\n"
+			text_mask   = text_mask   .. "%s\n"
 			-- items looted
 			text_header = text_header .. L["Items looted:\n"]
 			text_mask   = text_mask   .. "%d\n"
@@ -892,8 +903,7 @@ do
 		-- count data
 		if not disabled.count then
 			-- mob kills
-			data[#data+1] = combatCurKills or combatPreKills
-			data[#data+1] = session.countMobs
+			data[#data+1] = FmtMobsCount( combatStartTime, combatCurKills, session.countMobs, combatStartTime and (curtime - combatStartTime) or combatLastDuration )
 			-- items looted
 			data[#data+1] = session.countItems
 		end
@@ -1321,9 +1331,9 @@ end
 
 -- combat start
 function addon:PLAYER_REGEN_DISABLED()
-	combatActive = true
-	combatPreKills = combatCurKills or combatPreKills
-	combatCurKills = nil
+	combatStartTime = time()
+	combatLastDuration = nil
+	combatCurKills = 0
 	if isPlayerLeveling then
 		combatStartXP = UnitXP('player')
 	end
@@ -1331,14 +1341,15 @@ end
 
 -- combat end
 function addon:PLAYER_REGEN_ENABLED()
-	combatActive = nil
+	combatLastDuration = time() - combatStartTime
+	combatStartTime = nil
+	wipe(enemyGUIDS)
 	if isPlayerLeveling then
 		local pullXP = UnitXP('player') - combatStartXP
 		if pullXP>0 then
 			leveling.xpLastPull = pullXP
 		end
 	end
-	wipe(enemyGUIDS)
 end
 
 -- zones management
@@ -1420,25 +1431,31 @@ do
 					enemyGUIDS[dstGUID] = nil
 					session.countMobs = session.countMobs + 1
 					session.killedMobs[dstName] = (session.killedMobs[dstName] or 0) + 1
-					combatCurKills = (combatCurKills or 0) + 1
 					if not session.zoneName then session.zoneName = curZoneName end
 				end
+				combatCurKills = combatCurKills + 1
 			elseif srcGUID==playerGUID and enemyGUIDS[dstGUID]==nil and band(dstFlags,COMBATLOG_OBJECT_TYPE_NPC) then
 				enemyGUIDS[dstGUID] = true
 			end
 		end
 	end
-	function addon:UNIT_DIED(_, dstGUID) -- for midnight
-		if issecretvalue(dstGUID) then -- enemy unit if guid is secret
+	local GUIDIsPlayer = C_PlayerInfo.GUIDIsPlayer
+	local UnitNameFromGUID = UnitNameFromGUID
+	function addon:UNIT_DIED(_, dstGUID) -- for midnight & forever
+		if issecretvalue(dstGUID) or not GUIDIsPlayer(dstGUID) then
 			if inInstance and not resets[curZoneName] and IsDungeon() then
 				LockAddInstance(curZoneName) -- register used instance
 				timer:Play()
 			end
 			if session.startTime then -- and inInstance then
 				session.countMobs = session.countMobs + 1
-				combatCurKills = (combatCurKills or 0) + 1
+				local dstName = UnitNameFromGUID(dstGUID)
+				if dstName and canaccessvalue(dstName) then
+					session.killedMobs[dstName] = (session.killedMobs[dstName] or 0) + 1
+				end
 				if not session.zoneName then session.zoneName = curZoneName end
 			end
+			combatCurKills = combatCurKills + 1
 		end
 	end
 end

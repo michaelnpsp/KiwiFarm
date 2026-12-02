@@ -7,7 +7,7 @@ L['|cFF7FFF72KiwiFarm:|r Warning, MikScrollingCombatText addon is not installed,
 L['|cFF7FFF72KiwiFarm:|r Warning, Parrot2 addon is not installed, change the notifications setup or install Parrot2.'] = '|cFF7FFF72KiwiFarm:|r Atención, el addon Parrot2 no está instalado, cambie los ajustes de notificaciones o instale el addon Parrot2.'
 L['|cFF7FFF72KiwiFarm:|r\nSession:\n'] = '|cFF7FFF72KiwiFarm:|r\nSesión:\n'
 L['Resets:\n'] = 'Resets:\n'
-L['Mobs killed:\n'] = 'Mobs:\n'
+L['Mobs killed:\n'] = 'Mobs muertos:\n'
 L['Items looted:\n'] = 'Artículos:\n'
 L['Session:'] = 'Sesión:'
 L['Gold cash:\nGold items:\n'] = 'Oro metálico:\nOro artículos:\n'
