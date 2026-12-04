@@ -429,13 +429,13 @@ end
 
 local function FmtMobsCount(combat, count, countTotal, seconds)
 	if not seconds then
-		return format("%d", countTotal)
+		return format("0|cff9CA3AF/|r%d", countTotal)
 	elseif seconds<60 then
-		return format("%d|cff9CA3AF/|r%d|cffFF8C00s|r|cff9CA3AF/|r%d", count, seconds, countTotal)
+		return format("%d|cffFF8C00s|r %d|cff9CA3AF/|r%d", seconds, count, countTotal)
 	elseif seconds<3600 then
-		return format("%d|cff9CA3AF/|r%d|cffFF8C00m|r%d|cffFF8C00s|r|cff9CA3AF/|r%d", count, seconds/60, seconds%60, countTotal)
+		return format("%d|cffFF8C00m|r%d|cffFF8C00s|r %d|cff9CA3AF/|r%d", seconds/60, seconds%60, count, countTotal)
 	else
-		return format("%d|cff9CA3AF/|r%.1f|cffFF8C00h|r|cff9CA3AF/|r%d", count, seconds/3600, countTotal)
+		return format("%.1f|cffFF8C00h|r %d|cff9CA3AF/|r%d", seconds/3600, count, countTotal)
 	end
 end
 
@@ -1409,6 +1409,7 @@ end
 -- and save this hidden reset, see addon:PLAYER_LOGOUT()
 -- addon:COMBAT_LOG_EVENT_UNFILTERED()
 do
+	-- classic
 	local COMBATLOG_OBJECT_TYPE_NPC = COMBATLOG_OBJECT_TYPE_NPC
 	local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 	local Events = {
@@ -1419,7 +1420,7 @@ do
 		SPELL_PERIODIC_DAMAGE = true,
 		SPELL_BUILDING_DAMAGE = true,
 	}
-	function addon:COMBAT_LOG_EVENT_UNFILTERED() -- classic
+	function addon:COMBAT_LOG_EVENT_UNFILTERED()
 		local _, eventType,_,srcGUID,srcName,_,_,dstGUID,dstName,dstFlags = CombatLogGetCurrentEventInfo()
 		if Events[eventType] then
 			if eventType == 'UNIT_DIED' then
@@ -1432,30 +1433,41 @@ do
 					session.countMobs = session.countMobs + 1
 					session.killedMobs[dstName] = (session.killedMobs[dstName] or 0) + 1
 					if not session.zoneName then session.zoneName = curZoneName end
+					combatCurKills = combatCurKills + 1
 				end
-				combatCurKills = combatCurKills + 1
 			elseif srcGUID==playerGUID and enemyGUIDS[dstGUID]==nil and band(dstFlags,COMBATLOG_OBJECT_TYPE_NPC) then
 				enemyGUIDS[dstGUID] = true
 			end
 		end
 	end
+	-- midnight & forever secrets
 	local GUIDIsPlayer = C_PlayerInfo.GUIDIsPlayer
 	local UnitNameFromGUID = UnitNameFromGUID
-	function addon:UNIT_DIED(_, dstGUID) -- for midnight & forever
-		if issecretvalue(dstGUID) or not GUIDIsPlayer(dstGUID) then
+	local UnitThreatSituation = UnitThreatSituation
+	function addon:UNIT_DIED(_, dstGUID)
+		local secret = issecretvalue(dstGUID)
+		if secret or not GUIDIsPlayer(dstGUID) then
 			if inInstance and not resets[curZoneName] and IsDungeon() then
 				LockAddInstance(curZoneName) -- register used instance
 				timer:Play()
 			end
-			if session.startTime then -- and inInstance then
+			if session.startTime and (inInstance or (not secret and enemyGUIDS[dstGUID])) then
 				session.countMobs = session.countMobs + 1
 				local dstName = UnitNameFromGUID(dstGUID)
 				if dstName and canaccessvalue(dstName) then
 					session.killedMobs[dstName] = (session.killedMobs[dstName] or 0) + 1
 				end
 				if not session.zoneName then session.zoneName = curZoneName end
+				combatCurKills = combatCurKills + 1
 			end
-			combatCurKills = combatCurKills + 1
+		end
+	end
+	function addon:UNIT_COMBAT(_, unitTarget, event, flagText, amount, schoolMask)
+		local guid = UnitGUID(unitTarget)
+		if canaccessvalue(guid) and guid~=playerGUID and not enemyGUIDS[guid] then
+			if UnitThreatSituation("player", unitTarget)~=nil then
+				enemyGUIDS[guid] = true
+			end
 		end
 	end
 end
@@ -1618,6 +1630,7 @@ addon:SetScript("OnEvent", function(frame, event, name)
 	addon:RegisterEvent("PLAYER_LOGOUT")
 	if SECRETS then
 		addon:RegisterEvent('UNIT_DIED')
+		addon:RegisterEvent('UNIT_COMBAT')
 	else
 		addon:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 	end
