@@ -661,6 +661,8 @@ do
 		local item_id, suffix_id = AuxInfo.parse_link(itemLink)
 		return item_id .. ':'.. suffix_id
 	end
+	-- goldwright addon: price source -> GoldwrightAPI.GetPrice kind
+	local GoldwrightKinds = { ['GW:Normal'] = 'normal', ['GW:Min'] = 'min', ['GW:Destroy'] = 'disenchant' }
 	-- common code
 	local function GetValue(source, itemLink, itemID, name, class, rarity, vendorPrice, userPrice)
 		local price
@@ -681,6 +683,8 @@ do
 			price = item and AuxDisenchant.value(item.item_id, item.slot, item.quality, item.level)
 		elseif source == 'REC:Market' and RECrystallize_PriceCheck then
 			price = RECrystallize_PriceCheck(itemLink)
+		elseif GoldwrightKinds[source] then -- Goldwright
+			price = GoldwrightAPI and GoldwrightAPI.GetPrice(itemLink, GoldwrightKinds[source])
 		elseif TSM_API and TSM_API.GetCustomPriceValue then -- TSM sources
 			price = TSM_API.GetCustomPriceValue(source, "i:"..itemID)
 		end
@@ -1882,7 +1886,7 @@ do
 	local function InitPriceSources(menu)
 		for i=#menu,1,-1 do
 			local arg = menu[i].arg1
-			if (arg =='Atr' and not Atr_GetAuctionPrice and not Auctionator) or (arg =='TSM' and not TSM_API) or (arg == 'Aux' and not aux_frame) or (arg == 'REC' and not RECrystallize_PriceCheck) then
+			if (arg =='Atr' and not Atr_GetAuctionPrice and not Auctionator) or (arg =='TSM' and not TSM_API) or (arg == 'Aux' and not aux_frame) or (arg == 'REC' and not RECrystallize_PriceCheck) or (arg == 'GW' and not GoldwrightAPI) then
 				tremove(menu,i)
 			end
 		end
@@ -2042,6 +2046,9 @@ do
 			{ text = L['Aux: Min Buyout'],             value = 'Aux:MinBuyout',  arg1 = 'Aux', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Aux: Disenchant'],             value = 'Aux:Disenchant', arg1 = 'Aux', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['RECrystallize: Market Value'], value = 'REC:Market',     arg1 = 'REC', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Goldwright: Normal Price'],    value = 'GW:Normal',      arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Goldwright: Min Price'],       value = 'GW:Min',         arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Goldwright: Disenchant'],      value = 'GW:Destroy',     arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			init = InitPriceSources
 		}
 	end
@@ -2127,6 +2134,9 @@ do
 			{ text = L['Aux: Min Buyout'],             value = 'Aux:MinBuyout',  arg1 = 'Aux', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Aux: Disenchant'],             value = 'Aux:Disenchant', arg1 = 'Aux', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['RECrystallize: Market Value'], value = 'REC:Market',     arg1 = 'REC', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Goldwright: Normal Price'],    value = 'GW:Normal',      arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Goldwright: Min Price'],       value = 'GW:Min',         arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Goldwright: Disenchant'],      value = 'GW:Destroy',     arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			init = InitPriceSources,
 		}
 		-- submenu: individual items prices
