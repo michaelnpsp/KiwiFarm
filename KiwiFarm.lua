@@ -824,9 +824,14 @@ do
 				text_header = text_header .. L["Gold quests:\n"]
 				text_mask   = text_mask   .. "%s\n"  -- money quests
 			end
-			text_header = text_header .. L["Gold cash:\nGold items:\n"]
-			text_mask   = text_mask   .. "%s\n"  -- money cash
-			text_mask   = text_mask   .. "%s\n"  -- money items
+			if not disabled.cash then
+				text_header = text_header .. L["Gold cash:\n"]
+				text_mask   = text_mask   .. "%s\n"  -- money cash
+			end
+			if not disabled.items then
+				text_header = text_header .. L["Gold items:\n"]
+				text_mask   = text_mask   .. "%s\n"  -- money items
+			end
 			-- gold by item quality
 			if not disabled.quality then
 				for i=0,5 do -- gold by qualities (poor to legendary)
@@ -916,8 +921,12 @@ do
 			if not disabled.quests then
 				data[#data+1] = FmtMoney(session.moneyQuests)
 			end
-			data[#data+1] = FmtMoney(session.moneyCash)
-			data[#data+1] = FmtMoney(session.moneyItems)
+			if not disabled.cash then
+				data[#data+1] = FmtMoney(session.moneyCash)
+			end
+			if not disabled.items then
+				data[#data+1] = FmtMoney(session.moneyItems)
+			end
 			if not disabled.quality then
 				for i=0,5 do
 					data[#data+1] = FmtMoney(session.moneyByQuality[i] or 0)
@@ -2560,6 +2569,8 @@ do
 			{ text = L['Mobs&Items Count'], value = 'count',      isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
 			{ text = L['Gold Earned'],      value = 'gold',       isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
 			{ text = L['Gold by Quality'],  value = 'quality',    isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
+			{ text = L['Gold cash'],        value = 'cash',       isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
+			{ text = L['Gold items'],       value = 'items',      isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
 			{ text = L['Gold quests'],      value = 'quests',     isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
 			{ text = L['Leveling XP Info'], value = 'experience', isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
 		} },
