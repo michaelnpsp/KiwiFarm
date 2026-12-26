@@ -1109,6 +1109,15 @@ local function LevelingInit()
 	server.leveling[charKey] = leveling -- assigning nil if player is at max level
 end
 
+-- restore dragging
+local function RestoreDragging()
+	if not addon.plugin then
+		local enabled = not config.frameLocked
+		addon:SetMovable(enabled)
+		addon:RegisterForDrag(enabled and "LeftButton" or "")
+	end
+end
+
 -- restore frame strata
 local function RestoreStrata()
 	addon:SetFrameStrata(config.frameStrata or 'MEDIUM')
@@ -1504,8 +1513,6 @@ end
 -- ============================================================================
 
 local function SetupStandaloneFrame()
-	addon:SetMovable(true)
-	addon:RegisterForDrag("LeftButton")
 	addon:SetScript("OnDragStart", addon.StartMoving)
 	addon:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
@@ -1513,6 +1520,7 @@ local function SetupStandaloneFrame()
 		SavePosition()
 		RestorePosition()
 	end )
+	RestoreDragging()
 	RestoreStrata()
 	RestorePosition()
 	LayoutFrame()
@@ -1682,6 +1690,9 @@ SlashCmdList.KIWIFARM = function(args)
 	elseif arg1 == 'resetpos' then
 		config.framePos.x, config.framePos.x = 0, 0
 		RestorePosition()
+	elseif arg1 == 'lock' then
+		config.frameLocked = (not config.frameLocked) or nil
+		RestoreDragging()
 	elseif arg1 == 'minimap' then
 		config.minimapIcon.hide = not config.minimapIcon.hide
 		if config.minimapIcon.hide then
@@ -1700,6 +1711,7 @@ SlashCmdList.KIWIFARM = function(args)
 		print("  /kfarm show        -- show main window")
 		print("  /kfarm hide        -- hide main window")
 		print("  /kfarm toggle      -- show/hide main window")
+		print("  /kfarm lock        -- toggle main window dragging")
 		print("  /kfarm start       -- session start")
 		print("  /kfarm stop        -- session stop")
 		print("  /kfarm finish      -- session finish")
@@ -1889,6 +1901,7 @@ do
 	end
 
 	-- here starts the definition of the KiwiFrame menu
+	local api = {} -- add new menu functions here to avoid the 200 local variables limit runtime error
 	local stats -- reference to table stats data ( = config.session | config.total | config.zone[key] | config.daily[key] )
 	local stats_duration, stats_goldhour -- last submenu stats data cached
 	local openedFromMain -- was the menu opened from the main window ?
@@ -1901,32 +1914,39 @@ do
 		end
 		menu.init = nil -- means do not call the function anymore
 	end
-	local function SetWidth(info)
+	function api.SetWidth(info)
 		config.frameWidth = info.value~=0 and math.max( (config.frameWidth or addon:GetWidth()) + info.value, 50) or nil
 		LayoutFrame()
 	end
-	local function SetMargin(info)
+	function api.SetMargin(info)
 		config.frameMargin = info.value~=0 and math.max( (config.frameMargin or 4) + info.value, 0) or 4
 		LayoutFrame()
 	end
-	local function SetFontSize(info)
+	function api.SetFontSize(info)
 		config.fontSize = info.value~=0 and math.max( (config.fontSize or 14) + info.value, 5) or 14
 		LayoutFrame()
 	end
-	local function StrataChecked(info)
+	function api.StrataChecked(info)
 		return info.value == (config.frameStrata or 'MEDIUM')
 	end
-	local function SetStrata(info)
+	function api.SetStrata(info)
 		config.frameStrata = info.value~='MEDIUM' and info.value or nil
 		RestoreStrata()
 	end
-	local function AnchorChecked(info)
+	function api.AnchorChecked(info)
 		return info.value == config.framePos.anchor
 	end
-	local function SetAnchor(info)
+	function api.SetAnchor(info)
 		config.framePos.anchor = info.value
 		SavePosition()
 		RestorePosition()
+	end
+	function api.DraggingChecked()
+		return not not config.frameLocked
+	end
+	function api.ToggleDragging()
+		config.frameLocked = (not config.frameLocked) or nil
+		RestoreDragging()
 	end
 	local function ChatFrameIdentify()
 		print('|cFF7FFF72KiwiFarm:|r This is Chat Frame: Default')
@@ -2598,36 +2618,37 @@ do
 			{ text = L['Money looted'], value = 'money', notCheckable = true, hasArrow = true, menuList = menuNotify },
 		} },
 		{ text = L['Appearance'], notCheckable= true, hasArrow = true, menuList = {
+			{ text = L['Lock Frame'], value = 'frameLocked', hidden = function() return addon.plugin~=nil; end, isNotRadio = true, keepShownOnClick = 1, checked = api.DraggingChecked, func = api.ToggleDragging },
 			{ text = L['Frame Strata'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = {
-				{ text = L['HIGH'],    value = 'HIGH',   checked = StrataChecked, func = SetStrata },
-				{ text = L['MEDIUM'],  value = 'MEDIUM', checked = StrataChecked, func = SetStrata },
-				{ text = L['LOW'],     value = 'LOW',  	 checked = StrataChecked, func = SetStrata },
+				{ text = L['HIGH'],    value = 'HIGH',   checked = api.StrataChecked, func = api.SetStrata },
+				{ text = L['MEDIUM'],  value = 'MEDIUM', checked = api.StrataChecked, func = api.SetStrata },
+				{ text = L['LOW'],     value = 'LOW',  	 checked = api.StrataChecked, func = api.SetStrata },
 			} },
 			{ text = L['Frame Anchor'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = {
-				{ text = L['Top Left'],     value = 'TOPLEFT',     checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Top Right'],    value = 'TOPRIGHT',    checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Bottom Left'],  value = 'BOTTOMLEFT',  checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Bottom Right'], value = 'BOTTOMRIGHT', checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Left'],   		 value = 'LEFT',   		checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Right'],  		 value = 'RIGHT',  		checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Top'],    		 value = 'TOP',    		checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Bottom'], 		 value = 'BOTTOM', 		checked = AnchorChecked, func = SetAnchor },
-				{ text = L['Center'], 		 value = 'CENTER', 		checked = AnchorChecked, func = SetAnchor },
+				{ text = L['Top Left'],     value = 'TOPLEFT',     checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Top Right'],    value = 'TOPRIGHT',    checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Bottom Left'],  value = 'BOTTOMLEFT',  checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Bottom Right'], value = 'BOTTOMRIGHT', checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Left'],   		 value = 'LEFT',   		checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Right'],  		 value = 'RIGHT',  		checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Top'],    		 value = 'TOP',    		checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Bottom'], 		 value = 'BOTTOM', 		checked = api.AnchorChecked, func = api.SetAnchor },
+				{ text = L['Center'], 		 value = 'CENTER', 		checked = api.AnchorChecked, func = api.SetAnchor },
 			} },
 			{ text = L['Frame Width'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = {
-				{ text = L['Increase(+)'],   value =  1,  notCheckable= true, keepShownOnClick=1, func = SetWidth },
-				{ text = L['Decrease(-)'],   value = -1,  notCheckable= true, keepShownOnClick=1, func = SetWidth },
-				{ text = L['Default'],       value =  0,  notCheckable= true, keepShownOnClick=1, func = SetWidth },
+				{ text = L['Increase(+)'],   value =  1,  notCheckable= true, keepShownOnClick=1, func = api.SetWidth },
+				{ text = L['Decrease(-)'],   value = -1,  notCheckable= true, keepShownOnClick=1, func = api.SetWidth },
+				{ text = L['Default'],       value =  0,  notCheckable= true, keepShownOnClick=1, func = api.SetWidth },
 			} },
 			{ text = L['Frame Margin'], notCheckable= true, hasArrow = true, menuList = {
-				{ text = L['Increase(+)'],   value =  1,  notCheckable= true, keepShownOnClick=1, func = SetMargin },
-				{ text = L['Decrease(-)'],   value = -1,  notCheckable= true, keepShownOnClick=1, func = SetMargin },
-				{ text = L['Default'],       value =  0,  notCheckable= true, keepShownOnClick=1, func = SetMargin },
+				{ text = L['Increase(+)'],   value =  1,  notCheckable= true, keepShownOnClick=1, func = api.SetMargin },
+				{ text = L['Decrease(-)'],   value = -1,  notCheckable= true, keepShownOnClick=1, func = api.SetMargin },
+				{ text = L['Default'],       value =  0,  notCheckable= true, keepShownOnClick=1, func = api.SetMargin },
 			} },
 			{ text = L['Text Size'], notCheckable= true, hasArrow = true, menuList = {
-				{ text = L['Increase(+)'],  value =  1,  notCheckable= true, keepShownOnClick=1, func = SetFontSize },
-				{ text = L['Decrease(-)'],  value = -1,  notCheckable= true, keepShownOnClick=1, func = SetFontSize },
-				{ text = L['Default (14)'], value =  0,  notCheckable= true, keepShownOnClick=1, func = SetFontSize },
+				{ text = L['Increase(+)'],  value =  1,  notCheckable= true, keepShownOnClick=1, func = api.SetFontSize },
+				{ text = L['Decrease(-)'],  value = -1,  notCheckable= true, keepShownOnClick=1, func = api.SetFontSize },
+				{ text = L['Default (14)'], value =  0,  notCheckable= true, keepShownOnClick=1, func = api.SetFontSize },
 			} },
 			{ text = L['Text Font'], notCheckable= true, hasArrow = true, menuList = menuFonts },
 			{ text = L['Border Texture'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = menuBorderTextures },
