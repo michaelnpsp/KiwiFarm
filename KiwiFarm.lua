@@ -1729,6 +1729,8 @@ end
 -- ============================================================================
 
 do
+	-- wrapper to blizzard code or dropdownmenu libraries
+	local libMenu = LibStub:GetLibrary("LibUIDropDownMenuKiwiWrapper"):GetWrapper("LibUIDropDownMenu-4.0")
 	-- popup menu main frame
 	local menuFrame
 	-- generic & enhanced popup menu management code, reusable for other menus
@@ -1762,19 +1764,19 @@ do
 		-- menu initialization: special management of enhanced menuList tables, using fields not supported by the base UIDropDownMenu code.
 		local function initialize( frame, level, menuList )
 			if level then
-				frame.menuValues[level] = UIDROPDOWNMENU_MENU_VALUE
+				frame.menuValues[level] = libMenu.UIDROPDOWNMENU_MENU_VALUE
 				local init = menuList.init
 				if init then -- custom initialization function for the menuList
 					init(menuList, level, frame)
 				end
 				if CLASSIC then
-					FixClassicBug(level, #menuList)
+					-- FixClassicBug(level, #menuList)
 				end
 				for index=1,#menuList do
 					local item = menuList[index]
 					if item.hidden==nil or not item.hidden(item) then
 						if item.useParentValue then -- use the value of the parent popup, needed to make splitMenu() transparent
-							item.value = UIDROPDOWNMENU_MENU_VALUE
+							item.value = libMenu.UIDROPDOWNMENU_MENU_VALUE
 						end
 						if type(item.text)=='function' then -- save function text in another field for later use
 							item.textf = item.text
@@ -1799,39 +1801,39 @@ do
 							item.opacity = 1 - item.opacity
 						end
 						item.index = index
-						UIDropDownMenu_AddButton(item,level)
+						libMenu:UIDropDownMenu_AddButton(item,level)
 					end
 				end
 			end
 		end
 		-- get the MENU_LEVEL of the specified menu element ( element = DropDownList|button|nil )
 		function getMenuLevel(element)
-			return element and ((element.dropdown and element:GetID()) or element:GetParent():GetID()) or UIDROPDOWNMENU_MENU_LEVEL
+			return element and ((element.dropdown and element:GetID()) or element:GetParent():GetID()) or libMenu.UIDROPDOWNMENU_MENU_LEVEL
 		end
 		-- get the MENU_VALUE of the specified menu element ( element = level|DropDownList|button|nil )
 		function getMenuValue(element)
-			return element and (UIDROPDOWNMENU_OPEN_MENU.menuValues[type(element)=='table' and getMenuLevel(element) or element]) or UIDROPDOWNMENU_MENU_VALUE
+			return element and (libMenu.UIDROPDOWNMENU_OPEN_MENU.menuValues[type(element)=='table' and getMenuLevel(element) or element]) or libMenu.UIDROPDOWNMENU_MENU_VALUE
 		end
 		-- refresh a submenu ( element = level | button | dropdownlist )
 		function refreshMenu(element, hideChilds)
 			local level = type(element)=='number' and element or getMenuLevel(element)
-			if hideChilds then CloseDropDownMenus(level+1) end
-			local frame = _G["DropDownList"..level]
+			if hideChilds then libMenu:CloseDropDownMenus(level+1) end
+			local frame = libMenu["DropDownList"..level]
 			if frame and frame:IsShown() then
 				local _, anchorTo = frame:GetPoint(1)
 				if anchorTo and anchorTo.menuList then
-					ToggleDropDownMenu(level, getMenuValue(level), nil, nil, nil, nil, anchorTo.menuList, anchorTo)
+					libMenu:ToggleDropDownMenu(level, getMenuValue(level), nil, nil, nil, nil, anchorTo.menuList, anchorTo)
 					return true
 				end
 			end
 		end
 		-- show my enhanced popup menu
 		function showMenu(menuList, menuFrame, anchor, x, y, autoHideDelay )
-			menuFrame = menuFrame or CreateFrame("Frame", "KiwiFarmPopupMenu", UIParent, "UIDropDownMenuTemplate")
+			menuFrame = menuFrame or libMenu:CreateMenuFrame("KiwiFarmPopupMenu", UIParent)
 			menuFrame.displayMode = "MENU"
 			menuFrame.menuValues = menuFrame.menuValues  or {}
-			UIDropDownMenu_Initialize(menuFrame, initialize, "MENU", nil, menuList);
-			ToggleDropDownMenu(1, nil, menuFrame, anchor, x, y, menuList, nil, autoHideDelay);
+			libMenu:UIDropDownMenu_Initialize(menuFrame, initialize, "MENU", nil, menuList);
+			libMenu:ToggleDropDownMenu(1, nil, menuFrame, anchor, x, y, menuList, nil, autoHideDelay);
 		end
 	end
 	-- menu definition helper functions
@@ -2116,10 +2118,10 @@ do
 		local function refreshParentButtons(info)
 			local button = select(2, info:GetParent():GetPoint())
 			if button and type(button.arg2) == 'function' then
-				UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
+				libMenu:UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
 				local button = select(2, button:GetParent():GetPoint())
 				if button and type(button.arg2) == 'function' then
-					UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
+					libMenu:UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
 				end
 			end
 		end
@@ -2422,7 +2424,7 @@ do
 				else
 					InitDB(stats, DEFDATA, true) -- session & total
 				end
-				CloseDropDownMenus()
+				libMenu:CloseDropDownMenus()
 			end)
 		end },
 	}
