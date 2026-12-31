@@ -1387,15 +1387,15 @@ do
 					LockDel(1)
 				end
 				curZoneName = zone
-				if not addon.plugin and config.farmZones and not config.farmDisableZones then
+				if config.farmZones and not config.farmDisableZones then
 					if config.farmZones[zone] then
 						if lastZoneKey or time()-(session.endTime or 0)<300 then -- continue session if logout->login < 5 minutes
 							SessionStart()
 						end
-						self:Show()
+						if not addon.plugin then self:Show() end
 					elseif not config.reloadUI then
 						SessionStop()
-						self:Hide()
+						if not addon.plugin then self:Hide() end
 					end
 				end
 				if config.reloadUI then -- clear reloadUI flag if set
@@ -2017,25 +2017,51 @@ do
 	-- submenu: farmZones
 	local menuZones
 	do
+		local function ZoneRefresh()
+			if config.farmZones and not next(config.farmZones) then
+				config.farmZones = nil
+			else
+				config.farmDisableZones = nil
+			end
+			addon:ZONE_CHANGED_NEW_AREA()
+			wipeMenu(menuZones)
+		end
+		local function ZoneAddDungeons()
+			config.farmZones = config.farmZones or {}
+			local activities = C_LFGList.GetAvailableActivities(2)
+			for _, activityID in ipairs(activities or {}) do
+				local info = C_LFGList.GetActivityInfoTable(activityID)
+				if info then
+					config.farmZones[ GetRealZoneText(info.mapID) ] = true
+				end
+			end
+			ZoneRefresh()
+		end
 		local function ZoneAdd()
 			local zone = curZoneName
 			config.farmZones = config.farmZones or {}
 			config.farmZones[zone] = true
-			addon:ZONE_CHANGED_NEW_AREA()
-			wipeMenu(menuZones)
+			ZoneRefresh()
 		end
 		local function ZoneDel(info)
 			config.farmZones[info.value] = nil
-			if not next(config.farmZones) then config.farmZones = nil end
-			addon:ZONE_CHANGED_NEW_AREA()
-			wipeMenu(menuZones)
+			ZoneRefresh()
+		end
+		local function ZoneDelAll()
+			addon:ConfirmDialog( L["Are you sure you want clear the zone list?"], function()
+				config.farmZones = nil
+				ZoneRefresh()
+			end)
 		end
 		menuZones = { init = function(menu)
 			if not menu[1] then
 				for zone in pairs(config.farmZones or {}) do
 					menu[#menu+1] = { text = '(-)'..zone, value = zone, notCheckable = true, func = ZoneDel }
 				end
+				splitMenu(menu)
 				menu[#menu+1] = { text = L['(+)Add Current Zone'], notCheckable = true, func = ZoneAdd }
+				menu[#menu+1] = { text = L['(+)Add All Dungeons'], notCheckable = true, func = ZoneAddDungeons, hidden = function() return not C_LFGList end }
+				menu[#menu+1] = { text = L['(-)Clear Zone List'], notCheckable = true, func = ZoneDelAll, hidden = function() return not config.farmZones end }
 			end
 		end	}
 	end
