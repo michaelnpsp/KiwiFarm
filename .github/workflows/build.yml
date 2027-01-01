@@ -6,24 +6,27 @@ on:
       retail:
         type: boolean
         description: Retail
+      forever:
+        type: boolean
+        description: Forever
       mists:
         type: boolean
         description: Pandaria
-      cata:
-        type: boolean
-        description: Cataclysm
-      wrath:
-        type: boolean
-        description: Wrath
+#      cata:
+#        type: boolean
+#        description: Cataclysm
+#      wrath:
+#        type: boolean
+#        description: Wrath
       bcc:
         type: boolean
         description: Burning
       classic:
         type: boolean
         description: Classic
-      forever:
+      test:
         type: boolean
-        description: Forever
+        description: Test
 
 jobs:
   build:
@@ -38,57 +41,7 @@ jobs:
         if: ${{ inputs.retail }}
         uses: BigWigsMods/packager@master
         with:
-          args: -g retail -m .pkgmeta-retail
-        env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-
-      - name: Create MoP Package
-        if: ${{ inputs.mists }}
-        uses: BigWigsMods/packager@master
-        with:
-          args: -g mists -m .pkgmeta-classic
-        env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-
-      - name: Create Cata Package
-        if: ${{ inputs.cata }}
-        uses: BigWigsMods/packager@master
-        with:
-          args: -g cata -m .pkgmeta-classic
-        env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-
-      - name: Create Wrath Package
-        if: ${{ inputs.wrath }}
-        uses: BigWigsMods/packager@master
-        with:
-          args: -g wrath -m .pkgmeta-classic
-        env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-
-      - name: Create BCC Package
-        if: ${{ inputs.bcc }}
-        uses: BigWigsMods/packager@master
-        with:
-          args: -g bcc -m .pkgmeta-classic
-        env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-
-      - name: Create Vanilla Package
-        if: ${{ inputs.classic }}
-        uses: BigWigsMods/packager@master
-        with:
-          args: -g classic -m .pkgmeta-classic
+          args: -g retail -m .pkgmeta
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
@@ -98,8 +51,66 @@ jobs:
         if: ${{ inputs.forever }}
         uses: BigWigsMods/packager@master
         with:
-          args: -g forever -m .pkgmeta-retail
+          args: -g forever -m .pkgmeta
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+      - name: Create MoP Package
+        if: ${{ inputs.mists }}
+        uses: BigWigsMods/packager@master
+        with:
+          args: -g mists -m .pkgmeta
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+      - name: Create Cata Package
+        if: ${{ inputs.cata }}
+        uses: BigWigsMods/packager@master
+        with:
+          args: -g cata -m .pkgmeta
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+      - name: Create Wrath Package
+        if: ${{ inputs.wrath }}
+        uses: BigWigsMods/packager@master
+        with:
+          args: -g wrath -m .pkgmeta
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+      - name: Create BCC Package
+        if: ${{ inputs.bcc }}
+        uses: BigWigsMods/packager@master
+        with:
+          args: -g bcc -m .pkgmeta
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+      - name: Create Vanilla Package
+        if: ${{ inputs.classic }}
+        uses: BigWigsMods/packager@master
+        with:
+          args: -g classic -m .pkgmeta
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+      - name: Test
+        if: ${{ inputs.test }}
+        uses: BigWigsMods/packager@master
+        with:
+          args: -g retail -m .pkgmeta
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
