@@ -1729,9 +1729,24 @@ end
 -- ============================================================================
 
 do
-	-- wrapper to blizzard code or dropdownmenu libraries, using external library because blizzard code does not correctly align submenus in forever/retail
-	-- LibUIDropDownMenu-4.0 library is bugged in classic, crashing with colorSwatch elements, so we use blizard API instead.
-	local libMenu = LibStub:GetLibrary("LibUIDropDownMenuKiwiWrapper"):GetWrapper(SECRETS and "LibUIDropDownMenu-4.0")
+	-- wrapper to blizzard API or LibUIDropDownMenu-4.0 library
+	local libMenu, libCreate
+	if SECRETS then -- LibUIDropDownMenu-4.0, using this library because blizzard API does not correctly align submenus in forever/retail
+		local libDD = LibStub:GetLibrary("LibUIDropDownMenu-4.0")
+		libMenu = setmetatable({}, { __index = function(t,k)
+			local o = libDD[k]
+			if type(o)=='function' then
+				local f = function(...) o(libDD, ...) end
+				t[k] = f
+				return f
+			end
+			return _G["L_" .. k] -- global variables like L_UIDROPDOWNMENU_MENU_VALUE, this library uses a "L_" prefix to avoid override blizzard ones
+		end	})
+		libCreate = function(name, parent) return libDD:Create_UIDropDownMenu(name, parent) end
+	else -- blizzard API
+		libMenu = _G
+		libCreate = function(name, parent) return CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate") end
+	end
 	-- popup menu main frame
 	local menuFrame
 	-- generic & enhanced popup menu management code, reusable for other menus
@@ -1802,7 +1817,7 @@ do
 							item.opacity = 1 - item.opacity
 						end
 						item.index = index
-						libMenu:UIDropDownMenu_AddButton(item,level)
+						libMenu.UIDropDownMenu_AddButton(item,level)
 					end
 				end
 			end
@@ -1818,23 +1833,23 @@ do
 		-- refresh a submenu ( element = level | button | dropdownlist )
 		function refreshMenu(element, hideChilds)
 			local level = type(element)=='number' and element or getMenuLevel(element)
-			if hideChilds then libMenu:CloseDropDownMenus(level+1) end
+			if hideChilds then libMenu.CloseDropDownMenus(level+1) end
 			local frame = libMenu["DropDownList"..level]
 			if frame and frame:IsShown() then
 				local _, anchorTo = frame:GetPoint(1)
 				if anchorTo and anchorTo.menuList then
-					libMenu:ToggleDropDownMenu(level, getMenuValue(level), nil, nil, nil, nil, anchorTo.menuList, anchorTo)
+					libMenu.ToggleDropDownMenu(level, getMenuValue(level), nil, nil, nil, nil, anchorTo.menuList, anchorTo)
 					return true
 				end
 			end
 		end
 		-- show my enhanced popup menu
 		function showMenu(menuList, menuFrame, anchor, x, y, autoHideDelay )
-			menuFrame = menuFrame or libMenu:CreateMenuFrame("KiwiFarmPopupMenu", UIParent)
+			menuFrame = menuFrame or libCreate("KiwiFarmPopupMenu", UIParent)
 			menuFrame.displayMode = "MENU"
 			menuFrame.menuValues = menuFrame.menuValues  or {}
-			libMenu:UIDropDownMenu_Initialize(menuFrame, initialize, "MENU", nil, menuList);
-			libMenu:ToggleDropDownMenu(1, nil, menuFrame, anchor, x, y, menuList, nil, autoHideDelay);
+			libMenu.UIDropDownMenu_Initialize(menuFrame, initialize, "MENU", nil, menuList);
+			libMenu.ToggleDropDownMenu(1, nil, menuFrame, anchor, x, y, menuList, nil, autoHideDelay);
 		end
 	end
 	-- menu definition helper functions
@@ -2119,10 +2134,10 @@ do
 		local function refreshParentButtons(info)
 			local button = select(2, info:GetParent():GetPoint())
 			if button and type(button.arg2) == 'function' then
-				libMenu:UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
+				libMenu.UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
 				local button = select(2, button:GetParent():GetPoint())
 				if button and type(button.arg2) == 'function' then
-					libMenu:UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
+					libMenu.UIDropDownMenu_SetButtonText(getMenuLevel(button), button:GetID(), button.arg2(button))
 				end
 			end
 		end
@@ -2425,7 +2440,7 @@ do
 				else
 					InitDB(stats, DEFDATA, true) -- session & total
 				end
-				libMenu:CloseDropDownMenus()
+				libMenu.CloseDropDownMenus()
 			end)
 		end },
 	}
