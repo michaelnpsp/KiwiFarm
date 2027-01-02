@@ -661,6 +661,14 @@ do
 		local item_id, suffix_id = AuxInfo.parse_link(itemLink)
 		return item_id .. ':'.. suffix_id
 	end
+	-- auction master
+	local AuctionMaster_GetMarketPrice, AuctionMaster_GetMinPrice
+	local function InitAuctionMaster()
+		if AuctionMaster and AuctionMaster.API then
+			AuctionMaster_GetMarketPrice = AuctionMaster.API.GetUsualPrice or AuctionMaster.API.GetMarketPrice
+			AuctionMaster_GetMinPrice = AuctionMaster.API.GetLowestPrice
+		end
+	end
 	-- goldwright addon: price source -> GoldwrightAPI.GetPrice kind
 	local GoldwrightKinds = { ['GW:Normal'] = 'normal', ['GW:Min'] = 'min', ['GW:Destroy'] = 'disenchant' }
 	-- common code
@@ -683,6 +691,16 @@ do
 			price = item and AuxDisenchant.value(item.item_id, item.slot, item.quality, item.level)
 		elseif source == 'REC:Market' and RECrystallize_PriceCheck then
 			price = RECrystallize_PriceCheck(itemLink)
+		elseif source == 'AM:Market' and AuctionMaster_GetMarketPrice then
+			price = AuctionMaster_GetMarketPrice(itemID)
+		elseif source == 'AM:MinBuyout' and AuctionMaster_GetMinPrice then
+			price = AuctionMaster_GetMinPrice(itemID)
+		elseif source == 'Midas:Market' and MidasAPI then
+			price = MidasAPI.GetFairPrice(itemID)
+		elseif source == 'Midas:MinBuyout' and MidasAPI then
+			price = MidasAPI.GetCurrentPrice(itemID)
+		elseif source == 'Midas:QuickSell' and MidasAPI then
+			price = MidasAPI.GetQuickSellPrice(itemID)
 		elseif GoldwrightKinds[source] then -- Goldwright
 			price = GoldwrightAPI and GoldwrightAPI.GetPrice(itemLink, GoldwrightKinds[source])
 		elseif TSM_API and TSM_API.GetCustomPriceValue then -- TSM sources
@@ -693,6 +711,7 @@ do
 	function GetItemPrice(itemLink)
 		InitAuxAddon()
 		InitAuctionator()
+		InitAuctionMaster()
 		GetItemPrice = function(itemLink)
 			local itemID = tonumber(strmatch(itemLink, "item:(%d+):"))
 			if itemID~=nil then
@@ -1926,7 +1945,7 @@ do
 	local function InitPriceSources(menu)
 		for i=#menu,1,-1 do
 			local arg = menu[i].arg1
-			if (arg =='Atr' and not Atr_GetAuctionPrice and not Auctionator) or (arg =='TSM' and not TSM_API) or (arg == 'Aux' and not aux_frame) or (arg == 'REC' and not RECrystallize_PriceCheck) or (arg == 'GW' and not GoldwrightAPI) then
+			if (arg =='Atr' and not Atr_GetAuctionPrice and not Auctionator) or (arg =='TSM' and not TSM_API) or (arg == 'Aux' and not aux_frame) or (arg == 'REC' and not RECrystallize_PriceCheck) or (arg == 'GW' and not GoldwrightAPI) or (arg == 'AM' and not AuctionMaster) or (arg == 'Midas' and not MidasAPI) then
 				tremove(menu,i)
 			end
 		end
@@ -2122,6 +2141,11 @@ do
 			{ text = L['Goldwright: Normal Price'],    value = 'GW:Normal',      arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Goldwright: Min Price'],       value = 'GW:Min',         arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Goldwright: Disenchant'],      value = 'GW:Destroy',     arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Auction Master: Market Value'],value = 'AM:Market',     arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Auction Master: Min Buyout'],  value = 'AM:MinBuyout',  arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Market Value'],         value = 'Midas:Market',     arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Min Buyout'],           value = 'Midas:MinBuyout',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Quick Sell'],           value = 'Midas:QuickSell',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			init = InitPriceSources
 		}
 	end
