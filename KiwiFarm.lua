@@ -695,7 +695,7 @@ do
 			price = AuctionMaster_GetMarketPrice(itemID)
 		elseif source == 'AM:MinBuyout' and AuctionMaster_GetMinPrice then
 			price = AuctionMaster_GetMinPrice(itemID)
-		elseif source == 'Midas:Market' and MidasAPI then
+		elseif source == 'Midas:Fair' and MidasAPI then
 			price = MidasAPI.GetFairPrice(itemID)
 		elseif source == 'Midas:MinBuyout' and MidasAPI then
 			price = MidasAPI.GetCurrentPrice(itemID)
@@ -1544,7 +1544,7 @@ local function SetupStandaloneFrame()
 	RestorePosition()
 	LayoutFrame()
 	SessionRecover()
-	addon:SetShown( config.visible and (not config.farmZones or config.reloadUI) )
+	addon:SetShown( config.visible and ( not (config.farmZones and not config.farmDisableZones) or config.reloadUI ) )
 end
 
 -- ============================================================================
@@ -2143,7 +2143,7 @@ do
 			{ text = L['Goldwright: Disenchant'],      value = 'GW:Destroy',     arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Auction Master: Market Value'],value = 'AM:Market',     arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Auction Master: Min Buyout'],  value = 'AM:MinBuyout',  arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
-			{ text = L['Midas: Market Value'],         value = 'Midas:Market',     arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Fair Value'],           value = 'Midas:Fair',     arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Midas: Min Buyout'],           value = 'Midas:MinBuyout',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Midas: Quick Sell'],           value = 'Midas:QuickSell',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			init = InitPriceSources
@@ -2236,7 +2236,7 @@ do
 			{ text = L['Goldwright: Disenchant'],      value = 'GW:Destroy',     arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Auction Master: Market Value'],value = 'AM:Market',     arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Auction Master: Min Buyout'],  value = 'AM:MinBuyout',  arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
-			{ text = L['Midas: Market Value'],         value = 'Midas:Market',     arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Fair Value'],           value = 'Midas:Fair',     arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Midas: Min Buyout'],           value = 'Midas:MinBuyout',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Midas: Quick Sell'],           value = 'Midas:QuickSell',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			init = InitPriceSources,
@@ -2267,7 +2267,7 @@ do
 				if stats.lootedItems then
 					for itemLink in pairs(stats.lootedItems) do
 						if type(value)~='number' or value==select(3,GetItemInfo(itemLink)) then
-							local name = strmatch(itemLink, '%|h%[(.+)%]%|h')
+							local name = strmatch(itemLink, '%|h%[(.+)%]%|h') or "Unknown"
 							local item = defMenuAdd(menu, getText, itemLink, menuItemSources)
 							item.arg1, item.arg2 = name, getText
 						end
