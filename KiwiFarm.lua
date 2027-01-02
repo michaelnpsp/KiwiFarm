@@ -2234,6 +2234,11 @@ do
 			{ text = L['Goldwright: Normal Price'],    value = 'GW:Normal',      arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Goldwright: Min Price'],       value = 'GW:Min',         arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			{ text = L['Goldwright: Disenchant'],      value = 'GW:Destroy',     arg1 = 'GW',  isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Auction Master: Market Value'],value = 'AM:Market',     arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Auction Master: Min Buyout'],  value = 'AM:MinBuyout',  arg1 = 'AM', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Market Value'],         value = 'Midas:Market',     arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Min Buyout'],           value = 'Midas:MinBuyout',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
+			{ text = L['Midas: Quick Sell'],           value = 'Midas:QuickSell',  arg1 = 'Midas', isNotRadio = true, keepShownOnClick = 1, checked = checked, func = set },
 			init = InitPriceSources,
 		}
 		-- submenu: individual items prices
