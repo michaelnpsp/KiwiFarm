@@ -21,7 +21,9 @@ Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
 Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Libs\AceLocale-3.0\AceLocale-3.0.xml
-Libs\LibUIDropDownMenu\LibUIDropDownMenu.lua
+
+#Libs\LibDropDownMenu\LibDropDownMenu.xml
+Libs\LibUIDropDownMenu\LibUIDropDownMenu.lua [AllowLoadGameType forever, standard][ExcludeLoadGameType classic]
 Libs\LibUIDropDownMenuKiwiWrapper\LibUIDropDownMenuKiwiWrapper.lua
 
 Localization\Localization.xml

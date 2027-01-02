@@ -1729,8 +1729,9 @@ end
 -- ============================================================================
 
 do
-	-- wrapper to blizzard code or dropdownmenu libraries
-	local libMenu = LibStub:GetLibrary("LibUIDropDownMenuKiwiWrapper"):GetWrapper("LibUIDropDownMenu-4.0")
+	-- wrapper to blizzard code or dropdownmenu libraries, using external library because blizzard code does not correctly align submenus in forever/retail
+	-- LibUIDropDownMenu-4.0 library is bugged in classic, crashing with colorSwatch elements, so we use blizard API instead.
+	local libMenu = LibStub:GetLibrary("LibUIDropDownMenuKiwiWrapper"):GetWrapper(SECRETS and "LibUIDropDownMenu-4.0")
 	-- popup menu main frame
 	local menuFrame
 	-- generic & enhanced popup menu management code, reusable for other menus
@@ -1769,8 +1770,8 @@ do
 				if init then -- custom initialization function for the menuList
 					init(menuList, level, frame)
 				end
-				if CLASSIC then
-					-- FixClassicBug(level, #menuList)
+				if CLASSIC and libMenu.type=="UIDropdownMenu" then
+					FixClassicBug(level, #menuList)
 				end
 				for index=1,#menuList do
 					local item = menuList[index]
