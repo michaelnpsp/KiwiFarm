@@ -1966,40 +1966,40 @@ do
 		config.frameLocked = (not config.frameLocked) or nil
 		RestoreDragging()
 	end
-	local function ChatFrameIdentify()
+	function api.ChatFrameIdentify()
 		print('|cFF7FFF72KiwiFarm:|r This is Chat Frame: Default')
 		for i=1,10 do
 			local f = _G['ChatFrame'..i]
 			if f then f:AddMessage( '|cFF7FFF72KiwiFarm:|r This is Chat Frame: '..i ) end
 		end
 	end
-	local function ChatFrameChecked(info)
+	function api.ChatFrameChecked(info)
 		return info.value == (config.chatFrame or 0)
 	end
-	local function SetChatFrame(info)
+	function api.SetChatFrame(info)
 		config.chatFrame = info.value~=0 and info.value or nil
 	end
-	local function MoneyFmtChecked(info)
+	function api.MoneyFmtChecked(info)
 		return info.value == (config.moneyFmt or '')
 	end
-	local function SetMoneyFmt(info)
+	function api.SetMoneyFmt(info)
 		config.moneyFmt = info.value~='' and info.value or nil
 		RefreshText()
 	end
-	local function DisplayChecked(info)
+	function api.DisplayChecked(info)
 		return not disabled[info.value]
 	end
-	local function SetDisplay(info)
+	function api.SetDisplay(info)
 		disabled[info.value] = (not disabled[info.value]) or nil
 		LayoutFrame()
 	end
-	local function getSessionText()
+	function api.GetSessionText()
 		return (session.startTime and L['Session Pause']) or (session.duration and L['Session Resume']) or L['Session Start']
 	end
-	local function setSessionFinish()
+	function api.SetSessionFinish()
 		addon:ConfirmDialog( L["Are you sure you want to finish current farm session ?"], SessionFinish )
 	end
-	local function NotifyAreaChecked(info)
+	function api.NotifyAreaChecked(info)
 		local name = config.notifyArea or 'Notification'
 		if info and info.value~='' then
 			return info.value == name
@@ -2007,7 +2007,7 @@ do
 			return name~='Notification' and name~='Incoming' and name~='Outgoing'
 		end
 	end
-	local function SetNotifyArea(info)
+	function api.SetNotifyArea(info)
 		if info.value~='' then
 			config.notifyArea = (info.value~='Notification') and info.value or nil
 		else
@@ -2016,10 +2016,10 @@ do
 			end)
 		end
 	end
-	local function GetNotifyArea(info)
-		return NotifyAreaChecked() and L['Other: ']..config.notifyArea or L['Set other ...']
+	function api.GetNotifyArea(info)
+		return api.NotifyAreaChecked() and L['Other: ']..config.notifyArea or L['Set other ...']
 	end
-	local function GetNotifyAreaTitle()
+	function api.GetNotifyAreaTitle()
 		if MikSBT and not Parrot then
 			return L['MSBT Scroll Area']
 		elseif Parrot and not MikSBT then
@@ -2028,7 +2028,7 @@ do
 			return L['MSBT/Parrot2 Scroll Area']
 		end
 	end
-	local function isPlugin()
+	function api.isPlugin()
 		return config.details~=nil
 	end
 
@@ -2612,8 +2612,8 @@ do
 	-- menu: main
 	local menuMain = {
 		{ text = L['Kiwi Farm [/kfarm]'], notCheckable = true, isTitle = true },
-		{ text = getSessionText, notCheckable = true, func = SessionTogglePause },
-		{ text = L['Session Finish'],     notCheckable = true, disabled = function() return not (session.startTime or session.duration) end, func = setSessionFinish },
+		{ text = api.GetSessionText, notCheckable = true, func = SessionTogglePause },
+		{ text = L['Session Finish'],     notCheckable = true, disabled = function() return not (session.startTime or session.duration) end, func = api.SetSessionFinish },
 		{ text = L['Reset Instances'],    notCheckable = true, func = ResetInstances },
 		{ text = L['Reset XP Info'],      notCheckable = true, func = LevelingReset, hidden = function() return not isPlayerLeveling end },
 		{ text = L['Statistics'],         notCheckable = true, isTitle = true },
@@ -2629,14 +2629,14 @@ do
 			{ text = L['Start session on entering Zones'],  isNotRadio = true, keepShownOnClick = 1, checked = function() return not config.farmDisableZones; end, func = function() config.farmDisableZones = (not config.farmDisableZones) or nil; end, hasArrow = true, menuList = menuZones },
 		} },
 		{ text = L['Display Info'], notCheckable= true, hasArrow = true, menuList = {
-			{ text = L['Lock&Resets'],      value = 'reset',      isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Mobs&Items Count'], value = 'count',      isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Gold Earned'],      value = 'gold',       isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Gold by Quality'],  value = 'quality',    isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Gold cash'],        value = 'cash',       isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Gold items'],       value = 'items',      isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Gold quests'],      value = 'quests',     isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
-			{ text = L['Leveling XP Info'], value = 'experience', isNotRadio = true, keepShownOnClick = 1, checked = DisplayChecked, func = SetDisplay },
+			{ text = L['Lock&Resets'],      value = 'reset',      isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Mobs&Items Count'], value = 'count',      isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Gold Earned'],      value = 'gold',       isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Gold by Quality'],  value = 'quality',    isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Gold cash'],        value = 'cash',       isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Gold items'],       value = 'items',      isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Gold quests'],      value = 'quests',     isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
+			{ text = L['Leveling XP Info'], value = 'experience', isNotRadio = true, keepShownOnClick = 1, checked = api.DisplayChecked, func = api.SetDisplay },
 		} },
 		{ text = L['Prices of Items'], notCheckable = true, hasArrow = true, menuList = {
 			{ text = FmtQuality(0), value = 0, notCheckable= true, hasArrow = true, menuList = menuQualitySources },
@@ -2663,12 +2663,12 @@ do
 		} },
 		{ text = L['Appearance'], notCheckable= true, hasArrow = true, menuList = {
 			{ text = L['Lock Frame'], value = 'frameLocked', hidden = function() return addon.plugin~=nil; end, isNotRadio = true, keepShownOnClick = 1, checked = api.DraggingChecked, func = api.ToggleDragging },
-			{ text = L['Frame Strata'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = {
+			{ text = L['Frame Strata'], hidden = api.isPlugin, notCheckable= true, hasArrow = true, menuList = {
 				{ text = L['HIGH'],    value = 'HIGH',   checked = api.StrataChecked, func = api.SetStrata },
 				{ text = L['MEDIUM'],  value = 'MEDIUM', checked = api.StrataChecked, func = api.SetStrata },
 				{ text = L['LOW'],     value = 'LOW',  	 checked = api.StrataChecked, func = api.SetStrata },
 			} },
-			{ text = L['Frame Anchor'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = {
+			{ text = L['Frame Anchor'], hidden = api.isPlugin, notCheckable= true, hasArrow = true, menuList = {
 				{ text = L['Top Left'],     value = 'TOPLEFT',     checked = api.AnchorChecked, func = api.SetAnchor },
 				{ text = L['Top Right'],    value = 'TOPRIGHT',    checked = api.AnchorChecked, func = api.SetAnchor },
 				{ text = L['Bottom Left'],  value = 'BOTTOMLEFT',  checked = api.AnchorChecked, func = api.SetAnchor },
@@ -2679,7 +2679,7 @@ do
 				{ text = L['Bottom'], 		 value = 'BOTTOM', 		checked = api.AnchorChecked, func = api.SetAnchor },
 				{ text = L['Center'], 		 value = 'CENTER', 		checked = api.AnchorChecked, func = api.SetAnchor },
 			} },
-			{ text = L['Frame Width'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = {
+			{ text = L['Frame Width'], hidden = api.isPlugin, notCheckable= true, hasArrow = true, menuList = {
 				{ text = L['Increase(+)'],   value =  1,  notCheckable= true, keepShownOnClick=1, func = api.SetWidth },
 				{ text = L['Decrease(-)'],   value = -1,  notCheckable= true, keepShownOnClick=1, func = api.SetWidth },
 				{ text = L['Default'],       value =  0,  notCheckable= true, keepShownOnClick=1, func = api.SetWidth },
@@ -2695,8 +2695,8 @@ do
 				{ text = L['Default (14)'], value =  0,  notCheckable= true, keepShownOnClick=1, func = api.SetFontSize },
 			} },
 			{ text = L['Text Font'], notCheckable= true, hasArrow = true, menuList = menuFonts },
-			{ text = L['Border Texture'], hidden = isPlugin, notCheckable= true, hasArrow = true, menuList = menuBorderTextures },
-			{ text =L['Border color '], hidden = isPlugin, notCheckable = true, hasColorSwatch = true, hasOpacity = true,
+			{ text = L['Border Texture'], hidden = api.isPlugin, notCheckable= true, hasArrow = true, menuList = menuBorderTextures },
+			{ text =L['Border color '], hidden = api.isPlugin, notCheckable = true, hasColorSwatch = true, hasOpacity = true,
 				get = function() return unpack(config.borderColor) end,
 				set = function(info, ...) config.borderColor = {...}; SetBackground(); end,
 			},
@@ -2707,34 +2707,34 @@ do
 		} },
 		{ text = L['Miscellaneous'], notCheckable= true, hasArrow = true, menuList = {
 			{ text = L['Chat Text Frame'], notCheckable = true, hasArrow = true, menuList = {
-				{ text = L['Default'],         value =  0, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 1',  value =  1, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 2',  value =  2, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 3',  value =  3, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 4',  value =  4, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 5',  value =  5, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 6',  value =  6, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 7',  value =  7, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 8',  value =  8, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 9',  value =  9, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Chat Frame'] .. ' 10', value = 10, checked = ChatFrameChecked, func = SetChatFrame },
-				{ text = L['Identify Chat Frames'], notCheckable = true, func = ChatFrameIdentify },
+				{ text = L['Default'],             value =  0, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 1',  value =  1, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 2',  value =  2, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 3',  value =  3, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 4',  value =  4, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 5',  value =  5, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 6',  value =  6, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 7',  value =  7, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 8',  value =  8, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 9',  value =  9, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Chat Frame'] .. ' 10', value = 10, checked = api.ChatFrameChecked, func = api.SetChatFrame },
+				{ text = L['Identify Chat Frames'], notCheckable = true, func = api.ChatFrameIdentify },
 			} },
 			{ text = L['Money Format'], notCheckable = true, hasArrow = true, menuList = {
-				{ text = '999|cffffd70ag|r 99|cffc7c7cfs|r 99|cffeda55fc|r', value = '', 							    checked = MoneyFmtChecked, func = SetMoneyFmt },
-				{ text = '999|cffffd70ag|r 99|cffc7c7cfs|r', 				 value = '%d|cffffd70ag|r %d|cffc7c7cfs|r', checked = MoneyFmtChecked, func = SetMoneyFmt },
-				{ text = '999|cffffd70ag|r', 								 value = '%d|cffffd70ag|r', 				checked = MoneyFmtChecked, func = SetMoneyFmt },
+				{ text = '999|cffffd70ag|r 99|cffc7c7cfs|r 99|cffeda55fc|r', value = '', 							    checked = api.MoneyFmtChecked, func = api.SetMoneyFmt },
+				{ text = '999|cffffd70ag|r 99|cffc7c7cfs|r', 				 value = '%d|cffffd70ag|r %d|cffc7c7cfs|r', checked = api.MoneyFmtChecked, func = api.SetMoneyFmt },
+				{ text = '999|cffffd70ag|r', 								 value = '%d|cffffd70ag|r', 				checked = api.MoneyFmtChecked, func = api.SetMoneyFmt },
 			} },
 			{ text = L['Data Collection'], notCheckable= true, hasArrow = true, menuList = menuCollect },
 			{ text = L['Data Maintenance'], notCheckable = true, hasArrow = true, menuList = {
 				{ text = L['Wipe All Data!!!'], notCheckable = true, func = function() StatsWipeAll(true) end },
 			} },
 			{ text = L['Reset Notification'],   notCheckable = true, hasArrow = true, menuList = menuResetNotify },
-			{ text = GetNotifyAreaTitle, notCheckable = true, hasArrow = true, menuList = {
-				{ text = 'Notification', value = 'Notification', checked = NotifyAreaChecked, func = SetNotifyArea },
-				{ text = 'Incoming',     value = 'Incoming',     checked = NotifyAreaChecked, func = SetNotifyArea },
-				{ text = 'Outgoing',     value = 'Outgoing',     checked = NotifyAreaChecked, func = SetNotifyArea },
-				{ text = GetNotifyArea,  value = '',             checked = NotifyAreaChecked, func = SetNotifyArea },
+			{ text = api.GetNotifyAreaTitle, notCheckable = true, hasArrow = true, menuList = {
+				{ text = 'Notification', value = 'Notification', checked = api.NotifyAreaChecked, func = api.SetNotifyArea },
+				{ text = 'Incoming',     value = 'Incoming',     checked = api.NotifyAreaChecked, func = api.SetNotifyArea },
+				{ text = 'Outgoing',     value = 'Outgoing',     checked = api.NotifyAreaChecked, func = api.SetNotifyArea },
+				{ text = api.GetNotifyArea,  value = '',         checked = api.NotifyAreaChecked, func = api.SetNotifyArea },
 			} },
 		} },
 		{ text = L['System'], notCheckable = true, hasArrow = true, menuList = {
